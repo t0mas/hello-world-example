@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://docs.apphaven.eu/schemas/apphaven.schema.json
+version: 1
+
+services:
+  web:
+    type: container
+    build:
+      dockerfile: Dockerfile
+      context: .
+    ports:
+      - 8080
+    env:
+      PORT: "8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
