@@ -9,6 +9,8 @@ snap() {
   done
   echo "== pressure"; cat /proc/pressure/memory 2>&1
   echo "== arcstats"; grep -E '^(size|c|c_min|c_max|arc_meta_used|data_size|metadata_size) ' /proc/spl/kstat/zfs/arcstats 2>&1
+  echo "== vm"; for k in min_free_kbytes watermark_scale_factor overcommit_memory; do echo "$k $(cat /proc/sys/vm/$k 2>&1)"; done
+  echo "== zoneinfo"; grep -E '^Node|^ +(min|low|high|managed|present) ' /proc/zoneinfo 2>&1
   echo "== cgroup"; cat /proc/self/cgroup
   echo "== cpus $(nproc)"
 }
