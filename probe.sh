@@ -1,0 +1,17 @@
+#!/bin/sh
+# Memory probe: writes the VM's /proc/meminfo and this container's cgroup files to a page every 10 s.
+mkdir -p /www
+snap() {
+  echo "time $(date -u +%FT%TZ)"
+  echo "== meminfo"; cat /proc/meminfo
+  for f in memory.current memory.max memory.peak memory.swap.current memory.stat; do
+    echo "== $f"; cat /sys/fs/cgroup/$f 2>&1
+  done
+  echo "== pressure"; cat /proc/pressure/memory 2>&1
+  echo "== arcstats"; grep -E '^(size|c|c_min|c_max|arc_meta_used|data_size|metadata_size) ' /proc/spl/kstat/zfs/arcstats 2>&1
+  echo "== cgroup"; cat /proc/self/cgroup
+  echo "== cpus $(nproc)"
+}
+( while true; do snap > /www/index.tmp 2>&1; mv /www/index.tmp /www/index.html; sleep 10; done ) &
+sleep 1
+exec httpd -f -p 8080 -h /www

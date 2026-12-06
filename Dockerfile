@@ -1,6 +1,4 @@
-FROM node:22-alpine
-WORKDIR /app
-COPY server.js .
-USER node
+FROM busybox:1.37.0
+COPY probe.sh /probe.sh
 EXPOSE 8080
-CMD ["node", "server.js"]
+CMD ["sh", "/probe.sh"]
