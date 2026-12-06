@@ -18,7 +18,7 @@ snap() {
 }
 ( while true; do snap > /www/index.tmp 2>&1; mv /www/index.tmp /www/index.html; sleep 10; done ) &
 # Allocation test (1 GB order: the slice caps memory at 1024 MiB, swap 1024 MiB): after 2 min hold
-# ~1400 MiB of anonymous memory for 20 min (tail buffers its input while sleep never reads).
-( sleep 120; head -c 1400M /dev/zero | tail -c 1400M | sleep 1200 ) &
+# ~1400 MiB of anonymous memory for 20 min (awk keeps 1400 strings of 1 MiB).
+( sleep 120; awk 'BEGIN { s = sprintf("%1048576s", ""); for (i = 1; i <= 1400; i++) a[i] = s "" i; system("sleep 1200") }' ) &
 sleep 1
 exec httpd -f -p 8080 -h /www
