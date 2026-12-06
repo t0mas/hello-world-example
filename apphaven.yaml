@@ -12,6 +12,7 @@ services:
     env:
       PORT: "8080"
       PROBE_VOLUME: /data
+      PROBE_SOCKETS: "1"
       DATABASE_URL: ${service.db.url}
     volumes:
       - name: probedata
