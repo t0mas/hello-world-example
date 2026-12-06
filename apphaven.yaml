@@ -13,6 +13,7 @@ services:
       PORT: "8080"
       PROBE_VOLUME: /data
       PROBE_SOCKETS: "1"
+      ALLOC_MB: "1400"
       DATABASE_URL: ${service.db.url}
     volumes:
       - name: probedata
