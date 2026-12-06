@@ -11,9 +11,21 @@ services:
       - 8080
     env:
       PORT: "8080"
+      PROBE_VOLUME: /data
+      DATABASE_URL: ${service.db.url}
+    volumes:
+      - name: probedata
+        mount_path: /data
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz"]
       interval: 10s
       timeout: 3s
       retries: 5
       start_period: 5s
+  db:
+    type: postgres
+    version: "17"
+
+volumes:
+  probedata:
+    type: persistent
