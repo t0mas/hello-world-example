@@ -59,10 +59,28 @@ def volume():
         out.append(f"write FAILED errno={e.errno} {e.strerror}")
     return out
 
+def timesync():
+    """adjtimex(2) read-only (modes 0): the kernel's clock state as chronyd keeps it. TIME_OK (0)
+    with STA_UNSYNC (0x40) clear means chronyd has a selected source; TIME_ERROR (5) or
+    STA_UNSYNC set means it has none (a runner whose chrony.conf cloud-init replaced)."""
+    import ctypes, ctypes.util
+    try:
+        libc = ctypes.CDLL(ctypes.util.find_library("c") or None, use_errno=True)
+        buf = ctypes.create_string_buffer(512)  # struct timex, modes = 0 (read only)
+        rc = libc.adjtimex(buf)
+        status = int.from_bytes(buf.raw[40:44], "little", signed=True)
+        maxerr = int.from_bytes(buf.raw[24:32], "little", signed=True)
+        esterr = int.from_bytes(buf.raw[32:40], "little", signed=True)
+        return (f"adjtimex rc={rc} ({'TIME_OK' if rc == 0 else 'TIME_ERROR' if rc == 5 else rc}) "
+                f"status=0x{status:x} unsync={'yes' if status & 0x40 else 'no'} maxerror_us={maxerr} esterror_us={esterr}")
+    except Exception as e:
+        return f"adjtimex ERR {e}"
+
 STATE = {"mods0": None, "socks": None, "mods1": None}
 
 def snap():
     L = [f"time {time.strftime('%FT%TZ', time.gmtime())}", f"uname {os.uname().release}"]
+    L.append("timesync " + timesync())
     L.append("== sysctl")
     for k in ["modules_disabled", "unprivileged_bpf_disabled", "kptr_restrict", "dmesg_restrict",
               "perf_event_paranoid", "unprivileged_userns_clone"]:
@@ -111,6 +129,7 @@ if __name__ == "__main__":
     if "--build" in sys.argv:
         print("PROBE-BUILD modules_disabled", rd("/proc/sys/kernel/modules_disabled"))
         print("PROBE-BUILD uid_map", " ".join(rd("/proc/self/uid_map").split()))
+        print("PROBE-BUILD timesync", timesync())
         for s in sockets():
             print("PROBE-BUILD socket", s)
         print("PROBE-BUILD new modules", " ".join(sorted(set(modules()) - set(STATE["mods0"]))) or "none")
