@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://docs.apphaven.eu/schemas/apphaven.schema.json
+# memhog: OOM test probe for cloud runners (spec cloud-region-feature-parity §2.10).
 version: 1
 
 services:
@@ -10,10 +11,13 @@ services:
     ports:
       - 8080
     env:
-      PORT: "8080"
+      DATABASE_URL: ${service.db.url}
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz"]
       interval: 10s
       timeout: 3s
       retries: 5
       start_period: 5s
+  db:
+    type: postgres
+    version: "17"
